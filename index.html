@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mô phỏng Kiểm tra Trắc nghiệm — Fullscreen Check</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- MÀN HÌNH BẮT ĐẦU (LOBBY) -->
+  <main id="start-screen" class="screen active">
+    <div class="card lobby-card">
+      <div class="badge-top">Demo Anti-Cheat Web</div>
+      <h1>Mô phỏng Kiểm tra Trắc nghiệm</h1>
+      <p class="subtitle">
+        Trang web dùng để kiểm thử tính năng phát hiện thoát toàn màn hình và các cơ chế chống gian lận trên trình duyệt.
+      </p>
+
+      <section class="mode-section">
+        <h2>Chọn chế độ kiểm tra</h2>
+        <p class="hint">Bật hoặc tắt các chế độ bạn muốn thử nghiệm trước khi bắt đầu:</p>
+
+        <div class="mode-list">
+          <label class="mode-item">
+            <div class="mode-info">
+              <div class="mode-title">
+                <span>Kiểm tra Toàn màn hình (Fullscreen)</span>
+                <span class="tag tag-primary">Chính</span>
+              </div>
+              <p class="mode-desc">
+                Bắt buộc làm bài ở chế độ toàn màn hình. Nếu thoát (nhấn Esc, F11...), hệ thống sẽ hiện cảnh báo, ghi nhận vi phạm và yêu cầu bật lại toàn màn hình để tiếp tục.
+              </p>
+            </div>
+            <input type="checkbox" id="opt-fullscreen" class="toggle" checked />
+          </label>
+
+          <label class="mode-item">
+            <div class="mode-info">
+              <div class="mode-title">
+                <span>Phát hiện chuyển tab / mất focus</span>
+                <span class="tag tag-amber">visibilitychange &amp; blur</span>
+              </div>
+              <p class="mode-desc">
+                Cảnh báo khi người dùng chuyển sang tab khác, thu nhỏ trình duyệt hoặc nhấn Alt+Tab sang ứng dụng khác.
+              </p>
+            </div>
+            <input type="checkbox" id="opt-tab" class="toggle" />
+          </label>
+
+          <label class="mode-item">
+            <div class="mode-info">
+              <div class="mode-title">
+                <span>Chặn chuột phải, Copy/Paste &amp; Phím tắt</span>
+                <span class="tag tag-slate">Input Lock</span>
+              </div>
+              <p class="mode-desc">
+                Vô hiệu hóa menu chuột phải, sao chép/dán nội dung và các phím tắt mở DevTools (F12, Ctrl+Shift+I, Ctrl+U...).
+              </p>
+            </div>
+            <input type="checkbox" id="opt-lock" class="toggle" />
+          </label>
+        </div>
+      </section>
+
+      <div class="exam-meta">
+        <div><strong>Số câu hỏi:</strong> 5 câu trắc nghiệm</div>
+        <div><strong>Thời gian:</strong> 10 phút</div>
+        <div><strong>Xử lý vi phạm:</strong> Cảnh báo + đếm số lần</div>
+      </div>
+
+      <button id="btn-start" class="btn btn-primary btn-lg">
+        Bắt đầu làm bài
+      </button>
+    </div>
+  </main>
+
+  <!-- MÀN HÌNH LÀM BÀI (EXAM) -->
+  <section id="exam-screen" class="screen">
+    <header class="exam-header">
+      <div class="header-left">
+        <span class="exam-title">Bài kiểm tra trắc nghiệm</span>
+        <div id="active-modes" class="active-modes"></div>
+      </div>
+      <div class="header-right">
+        <div class="stat-pill stat-timer" title="Thời gian còn lại">
+          ⏱ <span id="timer-display">10:00</span>
+        </div>
+        <div class="stat-pill stat-violation" id="violation-badge" title="Tổng số lần vi phạm">
+          ⚠ Vi phạm: <span id="violation-count">0</span>
+        </div>
+        <button id="btn-submit" class="btn btn-success btn-sm">Nộp bài</button>
+      </div>
+    </header>
+
+    <div class="exam-layout">
+      <div class="questions-column">
+        <div id="questions-container"></div>
+        <div class="exam-footer-actions">
+          <button id="btn-submit-bottom" class="btn btn-success btn-lg">Nộp bài kiểm tra</button>
+        </div>
+      </div>
+
+      <aside class="exam-sidebar">
+        <div class="card sidebar-card">
+          <h3>Danh sách câu hỏi</h3>
+          <div id="question-nav" class="question-nav"></div>
+        </div>
+
+        <div class="card sidebar-card">
+          <div class="log-header">
+            <h3>Nhật ký vi phạm</h3>
+            <span id="log-count" class="log-count">0</span>
+          </div>
+          <ul id="violation-log" class="violation-log">
+            <li class="log-empty">Chưa có vi phạm nào.</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- MÀN HÌNH KẾT QUẢ (RESULT) -->
+  <main id="result-screen" class="screen">
+    <div class="card result-card">
+      <h1>Kết quả bài kiểm tra</h1>
+      <div class="score-box">
+        <div class="score-value" id="result-score">0 / 5</div>
+        <div class="score-label" id="result-percent">0% chính xác</div>
+      </div>
+
+      <div class="result-stats">
+        <div class="result-stat">
+          <span class="label">Thời gian làm bài</span>
+          <strong id="result-time">00:00</strong>
+        </div>
+        <div class="result-stat">
+          <span class="label">Tổng số vi phạm</span>
+          <strong id="result-violations" class="text-danger">0</strong>
+        </div>
+        <div class="result-stat">
+          <span class="label">Chế độ đã bật</span>
+          <strong id="result-modes">—</strong>
+        </div>
+      </div>
+
+      <div class="result-log-section">
+        <h3>Chi tiết nhật ký vi phạm</h3>
+        <ul id="result-violation-log" class="violation-log"></ul>
+      </div>
+
+      <button id="btn-restart" class="btn btn-primary btn-lg">
+        Quay lại trang chủ để thử chế độ khác
+      </button>
+    </div>
+  </main>
+
+  <!-- MODAL CẢNH BÁO VI PHẠM (CHẶN MÀN HÌNH) -->
+  <div id="warning-modal" class="modal-overlay hidden" role="alertdialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-icon">⚠️</div>
+      <h2 id="warning-title">Cảnh báo vi phạm!</h2>
+      <p id="warning-message">
+        Bạn vừa thoát khỏi chế độ toàn màn hình. Vui lòng bật lại toàn màn hình để tiếp tục làm bài.
+      </p>
+      <div class="modal-counter">
+        Số lần vi phạm hiện tại: <strong id="modal-violation-count">1</strong>
+      </div>
+      <button id="btn-resume" class="btn btn-danger btn-lg">
+        Quay lại toàn màn hình &amp; Tiếp tục
+      </button>
+    </div>
+  </div>
+
+  <!-- TOAST THÔNG BÁO NHANH (CHO CHẶN PHÍM TẮT / CHUỘT PHẢI) -->
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
